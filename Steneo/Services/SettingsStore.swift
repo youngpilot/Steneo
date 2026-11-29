@@ -272,65 +272,6 @@ final class SettingsStore {
     }
 
 
-    // MARK: - Output profiles
-
-    /// The profiles beyond Standard. Standard is not stored here — it is the
-    /// Text Output settings above, so nothing had to be migrated.
-    var extraProfiles: [OutputProfile] {
-        didSet {
-            guard let data = try? JSONEncoder().encode(extraProfiles) else { return }
-            UserDefaults.standard.set(data, forKey: "extraProfiles")
-        }
-    }
-
-    /// Bundle id → profile name. A missing entry means Standard.
-    var appProfiles: [String: String] {
-        didSet { UserDefaults.standard.set(appProfiles, forKey: "appProfiles") }
-    }
-
-    /// Master switch for per-app profiles. Off means every app uses Standard —
-    /// the assignments are kept, not deleted, so this is a pause and not a purge
-    /// (useful for answering "was it the profile?" without losing the setup).
-    var useAppProfiles: Bool {
-        didSet { UserDefaults.standard.set(useAppProfiles, forKey: "useAppProfiles") }
-    }
-
-    /// The Text Output settings, seen as a profile.
-    var standardProfile: OutputProfile {
-        OutputProfile(
-            name: OutputProfile.standardName,
-            cleanupMode: cleanupMode,
-            insertionMode: insertionMode,
-            prefixText: prefixText,
-            suffixText: suffixText)
-    }
-
-    var allProfiles: [OutputProfile] { [standardProfile] + extraProfiles }
-
-    /// The profile a recording into `bundleID` should use.
-    func profile(forBundleID bundleID: String?) -> OutputProfile {
-        guard useAppProfiles else { return standardProfile }
-        return OutputProfile.resolve(
-            bundleID: bundleID, mapping: appProfiles,
-            profiles: extraProfiles, standard: standardProfile)
-    }
-
-    /// Assigns a profile to an app. Standard (or nil) removes the mapping, so an
-    /// app the user reset never lingers in the list.
-    func setProfile(named name: String?, forBundleID bundleID: String) {
-        if let name, name != OutputProfile.standardName {
-            appProfiles[bundleID] = name
-        } else {
-            appProfiles.removeValue(forKey: bundleID)
-        }
-    }
-
-    /// Writes back an edited extra profile (matched by name — names are the id).
-    func updateExtraProfile(_ profile: OutputProfile) {
-        guard let index = extraProfiles.firstIndex(where: { $0.name == profile.name }) else { return }
-        extraProfiles[index] = profile
-    }
-
     var onHotkeyChanged: ((Set<HotkeyChoice>) -> Void)?
 
     func resetToDefaults() {
@@ -355,9 +296,6 @@ final class SettingsStore {
         historyPageSize = 5
         historyLength = .twenty
         exportDirectory = SettingsStore.defaultDownloadsPath
-        extraProfiles = OutputProfile.shippedExtras
-        appProfiles = [:]
-        useAppProfiles = true
     }
 
     private init() {
@@ -412,15 +350,9 @@ final class SettingsStore {
         self.historyPageSize = ud.object(forKey: "historyPageSize") == nil ? 5 : ud.integer(forKey: "historyPageSize")
         self.historyLength = ud.object(forKey: "historyLength") == nil ? .twenty : (HistoryLength(rawValue: ud.integer(forKey: "historyLength")) ?? .twenty)
         self.exportDirectory = ud.string(forKey: "exportDirectory") ?? SettingsStore.defaultDownloadsPath
-        if let data = ud.data(forKey: "extraProfiles"),
-           let decoded = try? JSONDecoder().decode([OutputProfile].self, from: data),
-           !decoded.isEmpty {
-            self.extraProfiles = decoded
-        } else {
-            self.extraProfiles = OutputProfile.shippedExtras
-        }
-        self.appProfiles = (ud.dictionary(forKey: "appProfiles") as? [String: String]) ?? [:]
-        self.useAppProfiles = ud.object(forKey: "useAppProfiles") == nil ? true : ud.bool(forKey: "useAppProfiles")
+        // "extraProfiles", "appProfiles" and "useAppProfiles" from before 1.10 are
+        // left where they are and no longer read: app profiles are gone, and
+        // going back to 1.9 finds them as they were.
     }
 
     static let defaultDownloadsPath: String = {

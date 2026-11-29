@@ -85,6 +85,27 @@ final class TextCleanupTests: XCTestCase {
                        "no space, no new sentence")
     }
 
+    // MARK: - Settings from before 1.10
+
+    /// "ai" (Apple's language model, removed in 1.10) becomes filler removal:
+    /// whoever had it wanted cleanup and keeps the safe part of it.
+    func testStoredCleanupValuesMap() {
+        XCTAssertEqual(CleanupMode(stored: "ai"), .rules)
+        XCTAssertEqual(CleanupMode(stored: "rules"), .rules)
+        XCTAssertEqual(CleanupMode(stored: "off"), .off)
+        XCTAssertEqual(CleanupMode(stored: "something else"), .off, "unknown means leave the text alone")
+    }
+
+    /// Decoding goes through the same mapping, so a stored "ai" never throws.
+    func testDecodingTheRemovedModeDoesNotThrow() throws {
+        let decoded = try JSONDecoder().decode([CleanupMode].self, from: Data(#"["ai","rules","off"]"#.utf8))
+        XCTAssertEqual(decoded, [.rules, .rules, .off])
+    }
+
+    func testOnlyTwoModesAreOffered() {
+        XCTAssertEqual(CleanupMode.allCases.map(\.label), ["Off", "Remove fillers"])
+    }
+
     func testRemovesExpandedAndRepeatedFillers() {
         XCTAssertEqual(TextCleanupService.deterministicCleanup("erm okay, öhm done"), "Okay, done")
         XCTAssertEqual(TextCleanupService.deterministicCleanup("uh uh hello"), "Hello")

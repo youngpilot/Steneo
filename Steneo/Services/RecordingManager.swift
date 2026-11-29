@@ -80,15 +80,8 @@ final class RecordingManager {
         case watchdog = "microphone went silent"
     }
 
-    /// The output profile resolved when this recording STARTED. Resolved once, on
-    /// purpose: the user can switch apps while speaking, and the text belongs to
-    /// the app they were in when they pressed the shortcut.
-    private(set) var activeProfile: OutputProfile = SettingsStore.shared.standardProfile
-
-    /// The app a recording would go to right now — drives the per-app profile UI.
-    var targetBundleID: String? { outputService.targetBundleID }
+    /// Re-reads the app in front, so a recording started from the menu goes to it.
     func refreshTargetApp() { outputService.refreshTargetApp() }
-    var targetAppName: String? { outputService.targetAppName }
 
     var currentText: String { transcriptionService.currentText }
     var isModelLoaded: Bool { transcriptionService.isModelLoaded }
@@ -219,14 +212,8 @@ final class RecordingManager {
         needsMicrophone = false
         SoundFeedback.playStart()
 
-        // Resolve the output profile for the app we're dictating into.
-        let profile = SettingsStore.shared.profile(forBundleID: outputService.targetBundleID)
-        activeProfile = profile
-        let targetID = outputService.targetBundleID ?? "—"
-        logger.info("Target app \(targetID, privacy: .public) → profile \(profile.name, privacy: .public)")
-
         outputService.rememberSourceApp()
-        outputService.activeInsertionMode = profile.insertionMode
+        logger.info("Target app \(self.outputService.targetBundleID ?? "—", privacy: .public)")
         let preferredMicrophone = SettingsStore.shared.preferredInputUID
         audioCaptureService.preferredDeviceUID = preferredMicrophone.isEmpty ? nil : preferredMicrophone
         audioCaptureService.startTimes = SettingsStore.shared.inputStartTimes
@@ -391,7 +378,7 @@ final class RecordingManager {
         // Optional cleanup: fillers out, nothing else. Instant and rule-based. No
         // language model touches the text: measured, they treated dictated
         // questions and requests as instructions (see `CleanupMode`).
-        let cleanupMode = activeProfile.cleanupMode
+        let cleanupMode = SettingsStore.shared.cleanupMode
         if cleanupMode != .off, !finalText.isEmpty {
             finalText = TextCleanupService.cleanup(finalText, mode: cleanupMode)
         }
@@ -403,8 +390,8 @@ final class RecordingManager {
         // with no chunk-boundary artifacts from incremental pasting.
         var output = finalText
         if !output.isEmpty {
-            let prefix = activeProfile.prefixText
-            let suffix = activeProfile.suffixText
+            let prefix = SettingsStore.shared.prefixText
+            let suffix = SettingsStore.shared.suffixText
             if !prefix.isEmpty { output = prefix + " " + output }
             if !suffix.isEmpty { output = output + " " + suffix }
 

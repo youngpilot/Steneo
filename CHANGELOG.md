@@ -8,7 +8,8 @@ All notable changes to Steneo. Dates are release dates; versions follow the app'
 - **A more accurate speech model.** Steneo now listens with Parakeet Ultra. Measured on 100 recordings per language: in German it gets 4.8 % of words wrong instead of 5.8 %, in English 4.2 % instead of 4.4 %, and it is not slower. Settings › Recording shows which model is in use.
 
 ### Removed
-- **Cleanup "AI" and Format (Paragraphs, Bullets) are gone.** They ran on Apple's on-device language model, and on 22 test dictations it treated what you said as instructions: it answered "Was ist die Hauptstadt von Australien?" with "Canberra", wrote out the e-mail you had dictated a request for, and once turned an ordinary German sentence into English. Steneo writes down what you say and never rewrites it. If you used AI cleanup, you now get "Remove fillers"; formatting is off. Your app profiles are kept.
+- **Cleanup "AI" and Format (Paragraphs, Bullets) are gone.** They ran on Apple's on-device language model, and on 22 test dictations it treated what you said as instructions: it answered "Was ist die Hauptstadt von Australien?" with "Canberra", wrote out the e-mail you had dictated a request for, and once turned an ordinary German sentence into English. Steneo writes down what you say and never rewrites it. If you used AI cleanup, you now get "Remove fillers"; formatting is off.
+- **App profiles are gone.** Without the two features above, the profiles had little left to tell apart, and Note, Email and Chat had become the same. Every app now uses Settings › Text Output. Profiles you set up stay stored, unused, in case you go back to 1.9.
 
 ### Changed
 - **Cleanup "Rules" is now called "Remove fillers"**, which is what it does: it drops "um" and "äh", and nothing else.

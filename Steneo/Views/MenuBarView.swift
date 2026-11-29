@@ -23,7 +23,6 @@ struct MenuBarView: View {
     @State private var hoveringRecordings = false
     @State private var showClearConfirm = false
     @State private var fileDropTargeted = false
-    @State private var showProfileInfo = false
     /// Which settings card to open expanded (set when jumping straight to one).
     @State private var settingsInitialSection: String? = nil
 
@@ -280,11 +279,9 @@ struct MenuBarView: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .fixedSize()
         }
-
-        // Which profile the next recording will use, for the app in front. The
-        // picker doubles as the assignment UI: pick here and that app keeps it.
-        profileRow
-            .onAppear { recordingManager.refreshTargetApp() }
+        // Re-read the app in front whenever the menu opens: a recording started
+        // from here goes to that app, and an activation notice can be missed.
+        .onAppear { recordingManager.refreshTargetApp() }
 
         // Model loading progress
         if recordingManager.isModelLoading {
@@ -525,73 +522,6 @@ struct MenuBarView: View {
         }
         .contentShape(Rectangle())
         .onHover { footerHover = $0 }
-    }
-
-    // MARK: - Output profile for the front app
-
-    @ViewBuilder
-    private var profileRow: some View {
-        if settings.useAppProfiles,
-           let bundleID = recordingManager.targetBundleID,
-           let appName = recordingManager.targetAppName {
-            HStack(spacing: 6) {
-                Image(systemName: "arrow.turn.down.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                // Spelled out on purpose: "Claude · Standard" alone reads like a
-                // setting belonging to that app, not like a profile choice for it.
-                Text("Profile for \(appName)")
-                    .font(.body)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-
-                Button {
-                    showProfileInfo.toggle()
-                } label: {
-                    Image(systemName: "info.circle")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(IconHoverButtonStyle())
-                .help("What this is")
-                .accessibilityLabel("About output profiles")
-                .popover(isPresented: $showProfileInfo, arrowEdge: .bottom) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Output profile")
-                            .fontWeight(.medium)
-                        Text("A profile sets how your dictation comes out: cleanup, formatting, insertion, prefix and suffix.")
-                        Text("Named above is the app in front. Pick a profile and it stays with that app; Standard covers all the rest.")
-                        Text("The profile is fixed the moment you press the shortcut.")
-                            .foregroundStyle(.secondary)
-                        Button("Manage profiles") {
-                            showProfileInfo = false
-                            settingsInitialSection = "App Profiles"
-                            withAnimation(.easeInOut(duration: 0.15)) { showSettings = true }
-                        }
-                        .buttonStyle(LinkHoverButtonStyle())
-                    }
-                    .font(.body)
-                    .padding(12)
-                    .frame(width: 300, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 8)
-                Picker("", selection: Binding(
-                    get: { settings.profile(forBundleID: bundleID).name },
-                    set: { settings.setProfile(named: $0, forBundleID: bundleID) }
-                )) {
-                    ForEach(settings.allProfiles) { profile in
-                        Text(profile.name).tag(profile.name)
-                    }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-            .help("The output profile Steneo uses when you dictate into \(appName)")
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Output profile for \(appName)")
-        }
     }
 
     // MARK: - Settings View
@@ -1332,8 +1262,6 @@ private struct InlineSettingsView: View {
             if let detail { line.help(detail) } else { line }
         }
     }
-    /// Which extra profile the App Profiles card is currently editing.
-    @State private var editedProfileName = OutputProfile.shippedExtras[0].name
 
     private let labelFont = Font.body
 
@@ -1747,121 +1675,6 @@ private struct InlineSettingsView: View {
                 }
             }
 
-            // App Profiles
-            SettingsCard(title: "App Profiles", isExpanded: expandedSection == "App Profiles", onToggle: { toggleSection("App Profiles") }) {
-                hint("Settings for single apps. Every other app uses Standard.",
-                     detail: "Standard is the Text Output settings above. Assign another profile to an app and Steneo uses it whenever you dictate there.")
-
-                Toggle("Use app profiles", isOn: Binding(
-                    get: { settings.useAppProfiles },
-                    set: { settings.useAppProfiles = $0 }
-                ))
-                .font(labelFont)
-
-                if !settings.useAppProfiles {
-                    hint("Off: every app uses Standard. Your assignments are kept.", attached: true)
-                }
-
-                // Everything below stays visible while switched off, just inert:
-                // seeing the assignments is what explains why they aren't acting.
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
-                settingsRow("Edit profile") {
-                    Picker("", selection: $editedProfileName) {
-                        ForEach(settings.extraProfiles) { profile in
-                            Text(profile.name).tag(profile.name)
-                        }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-
-                if let edited = settings.extraProfiles.first(where: { $0.name == editedProfileName }) {
-                    settingsRow("Cleanup") {
-                        Picker("", selection: profileBinding(edited, \.cleanupMode)) {
-                            ForEach(CleanupMode.allCases) { Text($0.label).tag($0) }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
-                    }
-                    settingsRow("Insertion") {
-                        Picker("", selection: profileBinding(edited, \.insertionMode)) {
-                            ForEach(InsertionMode.allCases) { Text($0.label).tag($0) }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
-                    }
-                    settingsRow("Prefix") {
-                        TextField("", text: profileBinding(edited, \.prefixText))
-                            .textFieldStyle(.roundedBorder)
-                    }
-                    settingsRow("Suffix") {
-                        TextField("", text: profileBinding(edited, \.suffixText))
-                            .textFieldStyle(.roundedBorder)
-                    }
-                }
-
-                Divider()
-                    .padding(.vertical, 2)
-
-                Text("Assigned apps")
-                    .font(labelFont)
-                    .fontWeight(.medium)
-
-                if settings.appProfiles.isEmpty {
-                    hint("None yet.")
-                } else {
-                    ForEach(assignedApps, id: \.self) { bundleID in
-                        HStack(spacing: 6) {
-                            Text(appDisplayName(bundleID))
-                                .font(labelFont)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            Spacer(minLength: 8)
-                            Picker("", selection: Binding(
-                                get: { settings.appProfiles[bundleID] ?? OutputProfile.standardName },
-                                set: { settings.setProfile(named: $0, forBundleID: bundleID) }
-                            )) {
-                                ForEach(settings.allProfiles) { profile in
-                                    Text(profile.name).tag(profile.name)
-                                }
-                            }
-                            .labelsHidden()
-                            .fixedSize()
-                            Button {
-                                settings.setProfile(named: nil, forBundleID: bundleID)
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(.secondary)
-                            }
-                            .buttonStyle(IconHoverButtonStyle())
-                            .help("Remove — this app goes back to Standard")
-                            .accessibilityLabel("Remove assignment for \(appDisplayName(bundleID))")
-                        }
-                    }
-                }
-
-                // The row in the menu can only ever cover the app you're in right
-                // now; this covers every other app.
-                Menu {
-                    ForEach(runningApps, id: \.processIdentifier) { app in
-                        Button(app.localizedName ?? app.bundleIdentifier ?? "?") {
-                            if let id = app.bundleIdentifier {
-                                settings.setProfile(named: editedProfileName, forBundleID: id)
-                            }
-                        }
-                    }
-                    Divider()
-                    Button("Choose an app…") { chooseAppAndAssign() }
-                } label: {
-                    Text("Add app as \(editedProfileName)…")
-                }
-                .font(labelFont)
-                .fixedSize()
-                }
-                .disabled(!settings.useAppProfiles)
-                .opacity(settings.useAppProfiles ? 1 : 0.45)
-            }
-
             // Word Corrections
             SettingsCard(title: "Names & Corrections", isExpanded: expandedSection == "Word Corrections", onToggle: { toggleSection("Word Corrections") }) {
                 // Names: Steneo listens for them, however they come out.
@@ -1937,63 +1750,6 @@ private struct InlineSettingsView: View {
         withAnimation(.easeInOut(duration: 0.15)) {
             expandedSection = expandedSection == section ? nil : section
         }
-    }
-
-    // MARK: - App profiles
-
-    /// Writes an edited field straight back through the store, so there is no
-    /// second copy of a profile that could drift out of sync with what's saved.
-    private func profileBinding<V>(
-        _ profile: OutputProfile, _ keyPath: WritableKeyPath<OutputProfile, V>
-    ) -> Binding<V> {
-        Binding(
-            get: { profile[keyPath: keyPath] },
-            set: {
-                var updated = profile
-                updated[keyPath: keyPath] = $0
-                settings.updateExtraProfile(updated)
-            }
-        )
-    }
-
-    /// Assigned bundle ids, ordered by the name the user sees.
-    private var assignedApps: [String] {
-        settings.appProfiles.keys.sorted {
-            appDisplayName($0).localizedCaseInsensitiveCompare(appDisplayName($1)) == .orderedAscending
-        }
-    }
-
-    /// Assigns a profile to an app that isn't running, picked from disk. Reads the
-    /// bundle id from the chosen bundle rather than guessing it from the name.
-    private func chooseAppAndAssign() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.application]
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        panel.prompt = "Assign"
-        guard panel.runModal() == .OK,
-              let url = panel.url,
-              let bundleID = Bundle(url: url)?.bundleIdentifier
-        else { return }
-        settings.setProfile(named: editedProfileName, forBundleID: bundleID)
-    }
-
-    /// Open apps with a normal window presence, so the list is the apps someone
-    /// would actually dictate into — no daemons, no other menubar items.
-    private var runningApps: [NSRunningApplication] {
-        NSWorkspace.shared.runningApplications
-            .filter { $0.activationPolicy == .regular && $0.bundleIdentifier != Bundle.main.bundleIdentifier }
-            .sorted {
-                ($0.localizedName ?? "").localizedCaseInsensitiveCompare($1.localizedName ?? "") == .orderedAscending
-            }
-    }
-
-    /// A readable name for a bundle id. Falls back to the id itself when the app
-    /// isn't installed any more — better a visible leftover than a blank row.
-    private func appDisplayName(_ bundleID: String) -> String {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
-        return FileManager.default.displayName(atPath: url.path)
     }
 
     // MARK: - Reusable row

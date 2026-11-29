@@ -33,8 +33,6 @@
 		A10001000000000000000006 /* HotkeyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000006 /* HotkeyService.swift */; };
 		A10001000000000000000026 /* TextSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000026 /* TextSearch.swift */; };
 		A10001000000000000000097 /* TranscriptWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000097 /* TranscriptWindow.swift */; };
-		A10001000000000000000024 /* OutputProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000024 /* OutputProfile.swift */; };
-		A10001000000000000000208 /* OutputProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000208 /* OutputProfileTests.swift */; };
 		A10001000000000000000023 /* ModifierTapDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000023 /* ModifierTapDetector.swift */; };
 		A10001000000000000000207 /* ModifierTapDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000207 /* ModifierTapDetectorTests.swift */; };
 		A10001000000000000000007 /* OutputService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000007 /* OutputService.swift */; };
@@ -91,8 +89,6 @@
 		A10002000000000000000006 /* HotkeyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyService.swift; sourceTree = "<group>"; };
 		A10002000000000000000026 /* TextSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSearch.swift; sourceTree = "<group>"; };
 		A10002000000000000000097 /* TranscriptWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptWindow.swift; sourceTree = "<group>"; };
-		A10002000000000000000024 /* OutputProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputProfile.swift; sourceTree = "<group>"; };
-		A10002000000000000000208 /* OutputProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputProfileTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000023 /* ModifierTapDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierTapDetector.swift; sourceTree = "<group>"; };
 		A10002000000000000000207 /* ModifierTapDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierTapDetectorTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000007 /* OutputService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputService.swift; sourceTree = "<group>"; };
@@ -178,7 +174,6 @@
 				A10002000000000000000311 /* DeafMicrophoneWatchdogTests.swift */,
 				A10002000000000000000321 /* MicrophoneFallbackTests.swift */,
 				A10002000000000000000209 /* AudioCaptureRecoveryTests.swift */,
-				A10002000000000000000208 /* OutputProfileTests.swift */,
 				A10002000000000000000202 /* EncryptionServiceTests.swift */,
 				A10002000000000000000203 /* WPMTests.swift */,
 				A10002000000000000000204 /* StatFormatTests.swift */,
@@ -214,7 +209,6 @@
 		A10005000000000000000004 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				A10002000000000000000024 /* OutputProfile.swift */,
 				A10002000000000000000015 /* UncheckedSendableBox.swift */,
 			);
 			path = Models;
@@ -385,7 +379,6 @@
 				A10001000000000000000006 /* HotkeyService.swift in Sources */,
 				A10001000000000000000026 /* TextSearch.swift in Sources */,
 				A10001000000000000000097 /* TranscriptWindow.swift in Sources */,
-				A10001000000000000000024 /* OutputProfile.swift in Sources */,
 				A10001000000000000000023 /* ModifierTapDetector.swift in Sources */,
 				A10001000000000000000007 /* OutputService.swift in Sources */,
 				A10001000000000000000008 /* SettingsStore.swift in Sources */,
@@ -423,7 +416,6 @@
 				A10001000000000000000311 /* DeafMicrophoneWatchdogTests.swift in Sources */,
 				A10001000000000000000321 /* MicrophoneFallbackTests.swift in Sources */,
 				A10001000000000000000209 /* AudioCaptureRecoveryTests.swift in Sources */,
-				A10001000000000000000208 /* OutputProfileTests.swift in Sources */,
 				A10001000000000000000202 /* EncryptionServiceTests.swift in Sources */,
 				A10001000000000000000203 /* WPMTests.swift in Sources */,
 				A10001000000000000000204 /* StatFormatTests.swift in Sources */,

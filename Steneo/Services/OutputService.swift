@@ -43,8 +43,7 @@ final class OutputService {
     private var previousApp: NSRunningApplication?
 
     /// The app the transcript is headed for: the locked source app while a
-    /// recording is running, otherwise the app in front right now. Drives the
-    /// per-app output profile.
+    /// recording is running, otherwise the app in front right now.
     ///
     /// The frontmost app is read live rather than relying only on `previousApp`:
     /// that one is fed by activation notifications, and a single missed one would
@@ -72,12 +71,6 @@ final class OutputService {
         if front.processIdentifier != previousApp?.processIdentifier { previousApp = front }
     }
     var targetBundleID: String? { targetApp?.bundleIdentifier }
-    var targetAppName: String? { targetApp?.localizedName }
-
-    /// Set at recording start from the resolved profile, so the insertion mode
-    /// follows the profile of the app being dictated into. Falls back to the
-    /// global setting when no recording resolved one (file transcription).
-    var activeInsertionMode: InsertionMode?
     private var activationObserver: Any?
 
     private var ownBundleID: String? { Bundle.main.bundleIdentifier }
@@ -198,7 +191,7 @@ final class OutputService {
         let textToSend = pendingText
         pendingText = ""
 
-        let mode = activeInsertionMode ?? SettingsStore.shared.insertionMode
+        let mode = SettingsStore.shared.insertionMode
         let useDirectTyping = Self.usesDirectTyping(mode: mode, textLength: textToSend.count)
 
         if useDirectTyping {
