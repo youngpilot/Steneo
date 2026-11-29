@@ -2,6 +2,20 @@
 
 All notable changes to Steneo. Dates are release dates; versions follow the app's `MARKETING_VERSION`.
 
+## 1.10
+
+### Added
+- **Speak one language, insert the other.** Settings › Text Output › *Language*: dictate in German and Steneo inserts English, or the reverse. Per app too, in App Profiles: English for Slack, German for Mail. Translated on your Mac with Apple's translation models, the ones the Translate app uses. Measured on 47 test cases, 17 of them questions or instructions: every one was translated, none was answered or carried out. Names on your names list stay as they are. Text that is already in the target language is left alone. It adds about a third of a second to a dictation.
+- **A more accurate speech model.** Steneo now listens with Parakeet Ultra. Measured on 100 recordings per language: in German it gets 4.8 % of words wrong instead of 5.8 %, in English 4.2 % instead of 4.4 %, and it is not slower. Settings › Recording shows which model is in use.
+
+### Good to know
+- **After updating, Steneo fetches the new speech model in the background** (613 MB). You keep dictating with the previous one until it is there; the next recording after that uses it. The previous model stays in `~/Library/Application Support/FluidAudio/Models/parakeet-tdt-0.6b-v3`, because other apps can share it. If Steneo is the only one using it, you can delete that folder.
+- **Translation needs macOS 26** and German and English downloaded in System Settings › General › Language & Region › Translation Languages. The settings tell you when they are missing. If a translation fails, the dictation goes in as spoken.
+- **What the speech model mishears, the translation carries over**, and in the other language it is harder to spot. Short colloquial phrases and German-English mixes translate less well: "Passt." becomes "Fits.".
+
+### Under the hood
+- Rewriting selected text by voice ("shorter", "more formal") was measured on Apple's on-device model and not shipped: German texts did not get shorter, and some answers came back in the other language.
+
 ## 1.9
 
 ### Added
