@@ -230,8 +230,6 @@ final class RecordingManager {
         // In AI mode, warm the on-device model now so cleanup is fast at stop.
         if profile.cleanupMode == .ai { TextCleanupService.shared.prewarm() }
         if profile.formatMode != .none { FormattingService.shared.prewarm(mode: profile.formatMode) }
-        // The first translation after launch loads the model: do that while the user speaks.
-        if profile.translateTo != .none { DictationTranslator.shared.prewarm(profile.translateTo) }
 
         outputService.rememberSourceApp()
         outputService.activeInsertionMode = profile.insertionMode
@@ -396,32 +394,19 @@ final class RecordingManager {
         // not the cleanup pass.
         let duration = recordingStartTime.map { Date().timeIntervalSince($0) }
 
-        // Optional on-device post-processing: cleanup (lexical), translation, then
-        // formatting (structure, in the language the text ends up in). All run
-        // locally, never leave the Mac, and fall back to the input on any failure.
-        // The menubar mic pulses warm-yellow while one of them runs.
+        // Optional on-device post-processing: cleanup (lexical) then formatting
+        // (structure). Both run locally, never leave the Mac, and fall back to the
+        // input on any failure. The menubar mic pulses warm-yellow while an LLM pass
+        // runs (AI cleanup or any format mode).
         let cleanupMode = activeProfile.cleanupMode
         let formatMode = activeProfile.formatMode
-        let translateTo = activeProfile.translateTo
-        let willPostProcess = cleanupMode == .ai || formatMode != .none || translateTo != .none
+        let willPostProcess = cleanupMode == .ai || formatMode != .none
         if willPostProcess { isPostProcessing = true }
         defer { if willPostProcess { isPostProcessing = false } }
 
         if cleanupMode != .off, !finalText.isEmpty {
             if cleanupMode == .ai { showStatus("Cleaning up…") }
             finalText = await TextCleanupService.shared.cleanup(finalText, mode: cleanupMode)
-        }
-        if translateTo != .none, !finalText.isEmpty {
-            showStatus("Translating…")
-            switch await DictationTranslator.shared.translate(
-                finalText, to: translateTo, names: TextReplacementService.shared.boostWords) {
-            case .success(let translated):
-                finalText = translated
-            case .failure(let failure):
-                // Never lose the dictation over a translation: it goes in as spoken.
-                logger.error("Translation skipped: \(String(describing: failure), privacy: .public)")
-                showStatus(Self.translationFailureMessage(failure), isError: true)
-            }
         }
         if formatMode != .none, !finalText.isEmpty {
             showStatus("Formatting…")
@@ -596,19 +581,6 @@ final class RecordingManager {
             preferredName: settings.preferredInputUID.isEmpty ? nil : settings.preferredInputName)
         if let notice, notice != microphoneNotice { showStatus(notice, isError: true) }
         microphoneNotice = notice
-    }
-
-    /// What to tell the user when a dictation could not be translated. It was
-    /// inserted as spoken either way.
-    nonisolated static func translationFailureMessage(_ failure: DictationTranslator.Failure) -> String {
-        switch failure {
-        case .languageNotInstalled:
-            return "Not translated: German and English need downloading in System Settings › General › Language & Region › Translation Languages."
-        case .unsupportedSystem:
-            return "Not translated: translation needs macOS 26."
-        case .failed:
-            return "Not translated: the translation failed. Inserted as spoken."
-        }
     }
 
     /// Show a transient one-line status (auto-dismissed). Errors linger a little
