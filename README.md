@@ -18,9 +18,9 @@ Steneo is a native menubar app that turns your voice into text in any app. Speak
 | **Privacy** | 🟢 Never leaves your Mac | 🟢 On device | 🔴 Audio uploaded | 🟢 On device |
 | **Price** | 🟢 Free, unlimited | 🟢 Free | 🟡 Free ~2k words/wk, then $15/mo | 🟡 Freemium or paid |
 | **Languages** | 🟢 25, auto-detected, mixable | 🟡 Manual switch | 🟢 100+ (cloud) | 🟡 Per-model / manual |
-| **Accuracy** | 🟢 Parakeet TDT, low hallucination | 🔴 Cutoffs, no custom vocab | 🟢 Strong (cloud) | 🟡 Whisper hallucinates on silence |
+| **Accuracy** | 🟢 Parakeet Ultra, low hallucination | 🔴 Cutoffs, no custom vocab | 🟢 Strong (cloud) | 🟡 Whisper hallucinates on silence |
 | **Mute / pause music while recording** | 🟢 Mutes output + pauses Spotify/Music | 🔴 None | 🟡 Mutes output only | 🟡 superwhisper yes, MacWhisper no |
-| **Footprint** | 🟡 ~17 MB app + ~460 MB model, then offline | 🟢 Built in | 🟡 Tiny, but always online | 🔴 ~1.5 GB models |
+| **Footprint** | 🟡 ~17 MB app + ~610 MB model, then offline | 🟢 Built in | 🟡 Tiny, but always online | 🔴 ~1.5 GB models |
 | **Design** | 🟢 Minimal menubar | 🟡 System feature | 🟢 Polished, AI commands | 🟡 Power features |
 
 ¹ superwhisper, MacWhisper.  ·  Legend: 🟢 strength · 🟡 mixed · 🔴 limiting
@@ -33,12 +33,12 @@ In short: Apple Dictation is private but weak, Wispr Flow is polished but cloud 
 - **25 languages, auto-detected** — no switching, and you can mix any of them mid-sentence (e.g. English plus your native language).
 - **Global hotkey** — double-press Right ⌥ by default (also Right ⌘, ⌥+Space, Fn+Space, F5, Fn/🌐; several can be active at once). Right-click the menubar icon to toggle.
 - **Mute & pause media** — independently mute system audio and/or pause Spotify & Apple Music while recording (both on by default).
-- **Word corrections** — custom replacements for names and jargon, with optional model boosting.
+- **Names & corrections** — a names list Steneo listens for (products, companies, people), plus fixed replacements for words it keeps mishearing.
 - **Transcribe audio files** — drag a file onto the popover, pick one from the menubar, or transcribe an audio file from the clipboard; the text is copied and saved to History.
 - **History** — click any entry to copy; length configurable, from none to unlimited. Encrypted at rest (AES-GCM, key in the Keychain).
 - **Smart clipboard** — uses a concealed type so clipboard managers ignore pastes, and restores your clipboard afterward.
 - **Voice commands** — say "new line", "new paragraph", "period", "comma", etc.; each command is individually toggleable. Plus optional emoji-by-voice ("smile emoji" → 😊). Opt-in, on-device.
-- **Also** — auto-stop on silence, prefix/suffix text, launch at login, menubar-only (no dock icon).
+- **Also** — optional filler removal (um, äh; never changes your words), auto-stop on silence, prefix/suffix text, launch at login, menubar-only (no dock icon).
 - **Updates** — *Manual* (no network calls, the default) or *Daily* (one lightweight GitHub check). No account, no telemetry.
 - **Guided setup** — a first-run welcome covers permissions, your shortcut, and preferences in a few steps.
 

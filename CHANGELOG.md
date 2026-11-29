@@ -7,6 +7,12 @@ All notable changes to Steneo. Dates are release dates; versions follow the app'
 ### Added
 - **A more accurate speech model.** Steneo now listens with Parakeet Ultra. Measured on 100 recordings per language: in German it gets 4.8 % of words wrong instead of 5.8 %, in English 4.2 % instead of 4.4 %, and it is not slower. Settings › Recording shows which model is in use.
 
+### Removed
+- **Cleanup "AI" and Format (Paragraphs, Bullets) are gone.** They ran on Apple's on-device language model, and on 22 test dictations it treated what you said as instructions: it answered "Was ist die Hauptstadt von Australien?" with "Canberra", wrote out the e-mail you had dictated a request for, and once turned an ordinary German sentence into English. Steneo writes down what you say and never rewrites it. If you used AI cleanup, you now get "Remove fillers"; formatting is off. Your app profiles are kept.
+
+### Changed
+- **Cleanup "Rules" is now called "Remove fillers"**, which is what it does: it drops "um" and "äh", and nothing else.
+
 ### Fixed
 - **Cleanup set to Rules deleted the German "um".** It was on the list of English fillers, so "um 14:30 Uhr" became "14:30 Uhr" and "um das zu klären" lost its "um". It is now only removed from English dictation. The Note and Chat profiles use Rules.
 - **Cleanup set to Rules capitalised inside addresses and file names:** "steneo.app" became "steneo.App". A sentence now only ends at a dot followed by a space.
@@ -15,7 +21,7 @@ All notable changes to Steneo. Dates are release dates; versions follow the app'
 - **After updating, Steneo fetches the new speech model in the background** (613 MB). You keep dictating with the previous one until it is there; the next recording after that uses it. The previous model stays in `~/Library/Application Support/FluidAudio/Models/parakeet-tdt-0.6b-v3`, because other apps can share it. If Steneo is the only one using it, you can delete that folder.
 
 ### Under the hood
-- Two ideas were built, measured and left out, because they were good but not excellent: rewriting selected text by voice ("shorter", "more formal"), and translating dictation into another language.
+- Two ideas were built, measured and left out, because they were good but not excellent: rewriting selected text by voice ("shorter", "more formal"), and translating dictation into another language. Steneo no longer uses Apple's on-device language model anywhere.
 
 ## 1.9
 

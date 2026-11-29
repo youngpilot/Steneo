@@ -79,10 +79,10 @@ private struct MenuBarLabel: View {
     @State private var recordingManager = RecordingManager.shared
     @State private var dimmed = false
 
-    /// The yellow "processing" states use the timed breathe (file transcription and
-    /// the post-record LLM pass) — recording shows static red instead.
+    /// The yellow "processing" state (file transcription) uses the timed breathe —
+    /// recording shows static red instead.
     private var isBreathing: Bool {
-        (recordingManager.isTranscribingFile || recordingManager.isPostProcessing) && !recordingManager.isRecording
+        recordingManager.isTranscribingFile && !recordingManager.isRecording
     }
 
     var body: some View {
@@ -106,7 +106,7 @@ private struct MenuBarLabel: View {
         // press still gets immediate feedback during the brief engine warm-up.
         if recordingManager.isRecording { return SteneoApp.micRecordingIcon }
         if recordingManager.isStarting { return SteneoApp.micStartingIcon }
-        if recordingManager.isTranscribingFile || recordingManager.isPostProcessing { return SteneoApp.micTranscribingIcon }
+        if recordingManager.isTranscribingFile { return SteneoApp.micTranscribingIcon }
         if recordingManager.fileTranscriptionDone { return SteneoApp.micDoneIcon }
         if recordingManager.hasRecoveryWaiting { return SteneoApp.micRecoveryIcon }
         return SteneoApp.micIdleIcon

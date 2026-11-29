@@ -345,10 +345,10 @@ struct OnboardingView: View {
 
     private var expertTextStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            stepHeader("Smarter text", "On-device and off by default — flip these on in Settings → Text Output.")
-            featureRow("wand.and.stars", "Cleanup", "Rules instantly drops fillers (um, äh) and never changes your wording; AI does a smarter pass.")
-            featureRow("text.alignleft", "Format", "Turn raw dictation into Paragraphs or a Bullet list.")
-            Label("AI cleanup & formatting run via Apple Intelligence (formatting needs macOS 26).", systemImage: "lock.fill")
+            stepHeader("Cleaner text", "Off by default. Settings → Text Output and Names & Corrections.")
+            featureRow("wand.and.stars", "Remove fillers", "Drops um and äh. Never changes your words.")
+            featureRow("textformat.abc", "Names & corrections", "Products, companies and people, written your way.")
+            Label("Everything happens on your Mac. Steneo writes down what you say and never rewrites it.", systemImage: "lock.fill")
                 .font(.caption).foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()

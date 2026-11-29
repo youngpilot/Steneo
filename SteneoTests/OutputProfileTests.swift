@@ -9,7 +9,7 @@ final class OutputProfileTests: XCTestCase {
 
     private let standard = OutputProfile(
         name: OutputProfile.standardName,
-        cleanupMode: .off, formatMode: .none, insertionMode: .auto)
+        cleanupMode: .off, insertionMode: .auto)
 
     private let extras = OutputProfile.shippedExtras
 
@@ -22,7 +22,7 @@ final class OutputProfileTests: XCTestCase {
     func testMappedAppGetsItsProfile() {
         let p = resolve("com.apple.mail", ["com.apple.mail": "Email"])
         XCTAssertEqual(p.name, "Email")
-        XCTAssertEqual(p.formatMode, .paragraphs)
+        XCTAssertEqual(p.cleanupMode, .rules)
     }
 
     func testUnmappedAppFallsBackToStandard() {
@@ -45,11 +45,10 @@ final class OutputProfileTests: XCTestCase {
 
     func testStandardCarriesTheUsersOwnSettings() {
         let mine = OutputProfile(
-            name: OutputProfile.standardName, cleanupMode: .rules, formatMode: .bullets,
+            name: OutputProfile.standardName, cleanupMode: .rules,
             insertionMode: .direct, prefixText: "→ ", suffixText: " ✓")
         let p = OutputProfile.resolve(bundleID: "com.unknown.app", mapping: [:], profiles: extras, standard: mine)
         XCTAssertEqual(p.cleanupMode, .rules)
-        XCTAssertEqual(p.formatMode, .bullets)
         XCTAssertEqual(p.insertionMode, .direct)
         XCTAssertEqual(p.prefixText, "→ ")
         XCTAssertEqual(p.suffixText, " ✓")
@@ -60,8 +59,6 @@ final class OutputProfileTests: XCTestCase {
     func testCodeProfileStaysVerbatim() {
         let code = extras.first { $0.name == "Code" }
         XCTAssertEqual(code?.cleanupMode, .off, "code must never be reworded")
-        // Spelled out: on an Optional, a bare `.none` means nil, not FormatMode.none.
-        XCTAssertEqual(code?.formatMode, FormatMode.none)
         XCTAssertEqual(code?.insertionMode, .clipboard, "direct typing fights editor autocompletion")
     }
 
@@ -75,7 +72,7 @@ final class OutputProfileTests: XCTestCase {
 
     func testProfileSurvivesAJSONRoundTrip() throws {
         let original = OutputProfile(
-            name: "Email", cleanupMode: .ai, formatMode: .paragraphs,
+            name: "Email", cleanupMode: .rules,
             insertionMode: .clipboard, prefixText: "Hi,\n", suffixText: "\nBest")
         let data = try JSONEncoder().encode([original])
         let decoded = try JSONDecoder().decode([OutputProfile].self, from: data)
@@ -174,6 +171,31 @@ final class OutputProfileTests: XCTestCase {
         store.cleanupMode = .rules
         store.useAppProfiles = false
         XCTAssertEqual(store.profile(forBundleID: "com.example.testapp").cleanupMode, .rules)
+    }
+
+    // MARK: - Settings from before 1.10
+
+    /// A profile saved with the language-model cleanup and a format must load,
+    /// as "remove fillers", and must not take the other profiles down with it:
+    /// a throw here would replace the user's whole list with the shipped one.
+    func testAProfileWithTheRemovedAICleanupAndFormatStillLoads() throws {
+        let json = #"[{"name":"Email","cleanupMode":"ai","formatMode":"paragraphs","insertionMode":"auto","prefixText":"","suffixText":"\nJulian"},{"name":"Code","cleanupMode":"off","formatMode":"none","insertionMode":"clipboard"}]"#
+        let decoded = try JSONDecoder().decode([OutputProfile].self, from: Data(json.utf8))
+        XCTAssertEqual(decoded.map(\.name), ["Email", "Code"])
+        XCTAssertEqual(decoded.first?.cleanupMode, .rules, "they wanted cleanup: they keep the safe part of it")
+        XCTAssertEqual(decoded.first?.suffixText, "\nJulian", "everything else of the profile survives")
+        XCTAssertEqual(decoded.last?.cleanupMode, .off)
+    }
+
+    func testStoredCleanupValuesMap() {
+        XCTAssertEqual(CleanupMode(stored: "ai"), .rules)
+        XCTAssertEqual(CleanupMode(stored: "rules"), .rules)
+        XCTAssertEqual(CleanupMode(stored: "off"), .off)
+        XCTAssertEqual(CleanupMode(stored: "something else"), .off, "unknown means leave the text alone")
+    }
+
+    func testNoShippedProfileUsesAnythingButFillerRemoval() {
+        XCTAssertEqual(Set(extras.map(\.cleanupMode)), [.off, .rules])
     }
 
     func testDecodingSurvivesAProfileWithoutPrefixOrSuffix() throws {

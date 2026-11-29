@@ -22,7 +22,6 @@ final class RecordingManager {
 
     private(set) var isRecording = false
     private(set) var isStarting = false   // press registered, microphone opening (shows orange — arming)
-    private(set) var isPostProcessing = false   // post-record on-device LLM pass (AI cleanup / formatting) running
     /// A self-contained test recording's transcript (onboarding "Try it") — shown in
     /// the onboarding window only, never pasted or saved.
     private(set) var testTranscript: String?
@@ -220,16 +219,11 @@ final class RecordingManager {
         needsMicrophone = false
         SoundFeedback.playStart()
 
-        // Resolve the output profile for the app we're dictating into, before the
-        // prewarm — so we warm the model this recording will actually use.
+        // Resolve the output profile for the app we're dictating into.
         let profile = SettingsStore.shared.profile(forBundleID: outputService.targetBundleID)
         activeProfile = profile
         let targetID = outputService.targetBundleID ?? "—"
         logger.info("Target app \(targetID, privacy: .public) → profile \(profile.name, privacy: .public)")
-
-        // In AI mode, warm the on-device model now so cleanup is fast at stop.
-        if profile.cleanupMode == .ai { TextCleanupService.shared.prewarm() }
-        if profile.formatMode != .none { FormattingService.shared.prewarm(mode: profile.formatMode) }
 
         outputService.rememberSourceApp()
         outputService.activeInsertionMode = profile.insertionMode
@@ -394,23 +388,12 @@ final class RecordingManager {
         // not the cleanup pass.
         let duration = recordingStartTime.map { Date().timeIntervalSince($0) }
 
-        // Optional on-device post-processing: cleanup (lexical) then formatting
-        // (structure). Both run locally, never leave the Mac, and fall back to the
-        // input on any failure. The menubar mic pulses warm-yellow while an LLM pass
-        // runs (AI cleanup or any format mode).
+        // Optional cleanup: fillers out, nothing else. Instant and rule-based. No
+        // language model touches the text: measured, they treated dictated
+        // questions and requests as instructions (see `CleanupMode`).
         let cleanupMode = activeProfile.cleanupMode
-        let formatMode = activeProfile.formatMode
-        let willPostProcess = cleanupMode == .ai || formatMode != .none
-        if willPostProcess { isPostProcessing = true }
-        defer { if willPostProcess { isPostProcessing = false } }
-
         if cleanupMode != .off, !finalText.isEmpty {
-            if cleanupMode == .ai { showStatus("Cleaning up…") }
-            finalText = await TextCleanupService.shared.cleanup(finalText, mode: cleanupMode)
-        }
-        if formatMode != .none, !finalText.isEmpty {
-            showStatus("Formatting…")
-            finalText = await FormattingService.shared.format(finalText, mode: formatMode)
+            finalText = TextCleanupService.cleanup(finalText, mode: cleanupMode)
         }
 
         // A watchdog stop that still produced text is not a failure to report.

@@ -1743,37 +1743,7 @@ private struct InlineSettingsView: View {
 
                 if settings.cleanupMode == .rules {
                     hint("Drops fillers (um, äh). Never changes your wording.", attached: true,
-                         detail: "Instant and on-device. Punctuation and capitalisation come from the speech model.")
-                } else if settings.cleanupMode == .ai {
-                    hint("Removes fillers and tidies grammar. May rephrase.", attached: true,
-                         detail: "Apple's on-device model. Stays on your Mac. For verbatim or mixed-language dictation, prefer Rules.")
-                    if !TextCleanupService.shared.usesAppleIntelligence {
-                        hint("Apple Intelligence isn't available here, so AI falls back to Rules.", attached: true)
-                    }
-                }
-
-                settingsRow("Format") {
-                    Picker("", selection: Binding(
-                        get: { settings.formatMode },
-                        set: { settings.formatMode = $0 }
-                    )) {
-                        ForEach(FormatMode.allCases) { mode in
-                            Text(mode.label).tag(mode)
-                        }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-
-                if settings.formatMode == .paragraphs {
-                    hint("Paragraphs at topic shifts. Keeps your wording.", attached: true,
-                         detail: "Runs on your Mac.")
-                } else if settings.formatMode == .bullets {
-                    hint("A bullet list. Keeps the meaning, may tighten wording.", attached: true,
-                         detail: "Runs on your Mac.")
-                }
-                if settings.formatMode != .none, !FormattingService.shared.usesAppleIntelligence {
-                    hint("Needs Apple Intelligence, which isn't available here. Text stays as it is.", attached: true)
+                         detail: "Instant and on your Mac. Punctuation and capitalisation come from the speech model.")
                 }
             }
 
@@ -1809,13 +1779,6 @@ private struct InlineSettingsView: View {
                     settingsRow("Cleanup") {
                         Picker("", selection: profileBinding(edited, \.cleanupMode)) {
                             ForEach(CleanupMode.allCases) { Text($0.label).tag($0) }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
-                    }
-                    settingsRow("Format") {
-                        Picker("", selection: profileBinding(edited, \.formatMode)) {
-                            ForEach(FormatMode.allCases) { Text($0.label).tag($0) }
                         }
                         .labelsHidden()
                         .fixedSize()

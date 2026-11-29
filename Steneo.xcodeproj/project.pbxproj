@@ -15,16 +15,11 @@
 		A10001000000000000000331 /* ReleaseSelfCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000331 /* ReleaseSelfCheck.swift */; };
 		A10001000000000000000332 /* NameMeasurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000332 /* NameMeasurement.swift */; };
 		A10001000000000000000334 /* NameList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000334 /* NameList.swift */; };
-		A10001000000000000000344 /* PostProcessingMeasurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000344 /* PostProcessingMeasurement.swift */; };
-		A10001000000000000000337 /* EditMeasurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000337 /* EditMeasurement.swift */; };
-		A10001000000000000000336 /* VoiceEditService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000336 /* VoiceEditService.swift */; };
 		A10001000000000000000303 /* AudioDeviceResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000303 /* AudioDeviceResolverTests.swift */; };
 		A10001000000000000000304 /* InstantStartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000304 /* InstantStartTests.swift */; };
 		A10001000000000000000333 /* NameMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000333 /* NameMeasurementTests.swift */; };
 		A10001000000000000000335 /* NameListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000335 /* NameListTests.swift */; };
-		A10001000000000000000345 /* PostProcessingMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000345 /* PostProcessingMeasurementTests.swift */; };
 		A10001000000000000000339 /* SpeechModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000339 /* SpeechModelTests.swift */; };
-		A10001000000000000000338 /* EditMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000338 /* EditMeasurementTests.swift */; };
 		A10001000000000000000305 /* RecordingFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000305 /* RecordingFailure.swift */; };
 		A10001000000000000000306 /* RecoveryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000306 /* RecoveryStore.swift */; };
 		A10001000000000000000307 /* RecordingFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000307 /* RecordingFailureTests.swift */; };
@@ -53,7 +48,6 @@
 		A10001000000000000000016 /* HistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000016 /* HistoryService.swift */; };
 		A10001000000000000000020 /* EncryptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000020 /* EncryptionService.swift */; };
 		A10001000000000000000021 /* TextCleanupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000021 /* TextCleanupService.swift */; };
-		A10001000000000000000022 /* FormattingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000022 /* FormattingService.swift */; };
 		A10001000000000000000017 /* SystemAudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000017 /* SystemAudioService.swift */; };
 		A10001000000000000000099 /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000099 /* UpdateService.swift */; };
 		A10001000000000000000098 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000098 /* OnboardingView.swift */; };
@@ -68,7 +62,6 @@
 		A10001000000000000000203 /* WPMTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000203 /* WPMTests.swift */; };
 		A10001000000000000000204 /* StatFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000204 /* StatFormatTests.swift */; };
 		A10001000000000000000205 /* TextCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000205 /* TextCleanupTests.swift */; };
-		A10001000000000000000206 /* FormattingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000206 /* FormattingTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -80,16 +73,11 @@
 		A10002000000000000000331 /* ReleaseSelfCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseSelfCheck.swift; sourceTree = "<group>"; };
 		A10002000000000000000332 /* NameMeasurement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMeasurement.swift; sourceTree = "<group>"; };
 		A10002000000000000000334 /* NameList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameList.swift; sourceTree = "<group>"; };
-		A10002000000000000000344 /* PostProcessingMeasurement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostProcessingMeasurement.swift; sourceTree = "<group>"; };
-		A10002000000000000000337 /* EditMeasurement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMeasurement.swift; sourceTree = "<group>"; };
-		A10002000000000000000336 /* VoiceEditService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceEditService.swift; sourceTree = "<group>"; };
 		A10002000000000000000303 /* AudioDeviceResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDeviceResolverTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000304 /* InstantStartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstantStartTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000333 /* NameMeasurementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMeasurementTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000335 /* NameListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameListTests.swift; sourceTree = "<group>"; };
-		A10002000000000000000345 /* PostProcessingMeasurementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostProcessingMeasurementTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000339 /* SpeechModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechModelTests.swift; sourceTree = "<group>"; };
-		A10002000000000000000338 /* EditMeasurementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMeasurementTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000305 /* RecordingFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingFailure.swift; sourceTree = "<group>"; };
 		A10002000000000000000306 /* RecoveryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryStore.swift; sourceTree = "<group>"; };
 		A10002000000000000000307 /* RecordingFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingFailureTests.swift; sourceTree = "<group>"; };
@@ -118,7 +106,6 @@
 		A10002000000000000000016 /* HistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryService.swift; sourceTree = "<group>"; };
 		A10002000000000000000020 /* EncryptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptionService.swift; sourceTree = "<group>"; };
 		A10002000000000000000021 /* TextCleanupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextCleanupService.swift; sourceTree = "<group>"; };
-		A10002000000000000000022 /* FormattingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingService.swift; sourceTree = "<group>"; };
 		A10002000000000000000017 /* SystemAudioService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemAudioService.swift; sourceTree = "<group>"; };
 		A10002000000000000000099 /* UpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateService.swift; sourceTree = "<group>"; };
 		A10002000000000000000098 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -136,7 +123,6 @@
 		A10002000000000000000203 /* WPMTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WPMTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000204 /* StatFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatFormatTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000205 /* TextCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextCleanupTests.swift; sourceTree = "<group>"; };
-		A10002000000000000000206 /* FormattingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -186,9 +172,7 @@
 				A10002000000000000000304 /* InstantStartTests.swift */,
 				A10002000000000000000333 /* NameMeasurementTests.swift */,
 				A10002000000000000000335 /* NameListTests.swift */,
-				A10002000000000000000345 /* PostProcessingMeasurementTests.swift */,
 				A10002000000000000000339 /* SpeechModelTests.swift */,
-				A10002000000000000000338 /* EditMeasurementTests.swift */,
 				A10002000000000000000307 /* RecordingFailureTests.swift */,
 				A10002000000000000000308 /* RecoveryStoreTests.swift */,
 				A10002000000000000000311 /* DeafMicrophoneWatchdogTests.swift */,
@@ -199,7 +183,6 @@
 				A10002000000000000000203 /* WPMTests.swift */,
 				A10002000000000000000204 /* StatFormatTests.swift */,
 				A10002000000000000000205 /* TextCleanupTests.swift */,
-				A10002000000000000000206 /* FormattingTests.swift */,
 				A10002000000000000000207 /* ModifierTapDetectorTests.swift */,
 			);
 			path = SteneoTests;
@@ -246,9 +229,6 @@
 				A10002000000000000000331 /* ReleaseSelfCheck.swift */,
 				A10002000000000000000332 /* NameMeasurement.swift */,
 				A10002000000000000000334 /* NameList.swift */,
-				A10002000000000000000344 /* PostProcessingMeasurement.swift */,
-				A10002000000000000000337 /* EditMeasurement.swift */,
-				A10002000000000000000336 /* VoiceEditService.swift */,
 				A10002000000000000000305 /* RecordingFailure.swift */,
 				A10002000000000000000306 /* RecoveryStore.swift */,
 				A10002000000000000000310 /* DeafMicrophoneWatchdog.swift */,
@@ -265,7 +245,6 @@
 				A10002000000000000000016 /* HistoryService.swift */,
 				A10002000000000000000020 /* EncryptionService.swift */,
 				A10002000000000000000021 /* TextCleanupService.swift */,
-				A10002000000000000000022 /* FormattingService.swift */,
 				A10002000000000000000017 /* SystemAudioService.swift */,
 				A10002000000000000000099 /* UpdateService.swift */,
 				A5178128DCCD441D8396BC03 /* VoiceCommandService.swift */,
@@ -397,9 +376,6 @@
 				A10001000000000000000331 /* ReleaseSelfCheck.swift in Sources */,
 				A10001000000000000000332 /* NameMeasurement.swift in Sources */,
 				A10001000000000000000334 /* NameList.swift in Sources */,
-				A10001000000000000000344 /* PostProcessingMeasurement.swift in Sources */,
-				A10001000000000000000337 /* EditMeasurement.swift in Sources */,
-				A10001000000000000000336 /* VoiceEditService.swift in Sources */,
 				A10001000000000000000305 /* RecordingFailure.swift in Sources */,
 				A10001000000000000000306 /* RecoveryStore.swift in Sources */,
 				A10001000000000000000310 /* DeafMicrophoneWatchdog.swift in Sources */,
@@ -421,7 +397,6 @@
 				A10001000000000000000016 /* HistoryService.swift in Sources */,
 				A10001000000000000000020 /* EncryptionService.swift in Sources */,
 				A10001000000000000000021 /* TextCleanupService.swift in Sources */,
-				A10001000000000000000022 /* FormattingService.swift in Sources */,
 				A10001000000000000000017 /* SystemAudioService.swift in Sources */,
 				A10001000000000000000099 /* UpdateService.swift in Sources */,
 				A10001000000000000000098 /* OnboardingView.swift in Sources */,
@@ -442,9 +417,7 @@
 				A10001000000000000000304 /* InstantStartTests.swift in Sources */,
 				A10001000000000000000333 /* NameMeasurementTests.swift in Sources */,
 				A10001000000000000000335 /* NameListTests.swift in Sources */,
-				A10001000000000000000345 /* PostProcessingMeasurementTests.swift in Sources */,
 				A10001000000000000000339 /* SpeechModelTests.swift in Sources */,
-				A10001000000000000000338 /* EditMeasurementTests.swift in Sources */,
 				A10001000000000000000307 /* RecordingFailureTests.swift in Sources */,
 				A10001000000000000000308 /* RecoveryStoreTests.swift in Sources */,
 				A10001000000000000000311 /* DeafMicrophoneWatchdogTests.swift in Sources */,
@@ -455,7 +428,6 @@
 				A10001000000000000000203 /* WPMTests.swift in Sources */,
 				A10001000000000000000204 /* StatFormatTests.swift in Sources */,
 				A10001000000000000000205 /* TextCleanupTests.swift in Sources */,
-				A10001000000000000000206 /* FormattingTests.swift in Sources */,
 				A10001000000000000000207 /* ModifierTapDetectorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
