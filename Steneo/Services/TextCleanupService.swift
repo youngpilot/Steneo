@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 import os
 #if canImport(FoundationModels)
 import FoundationModels
@@ -159,6 +160,20 @@ final class TextCleanupService {
         "äh", "ähm", "ähhm", "öh", "öhm", "ähem",
     ]
 
+    /// Fillers that are also German words: "um" is "um 3 Uhr", "um zu".
+    /// Until 1.10 they were dropped from German dictation too, and "um 14:30
+    /// Uhr" became "14:30 Uhr". Now only when the dictation is English.
+    private static let englishOnlyFillers: Set<String> = ["um"]
+
+    /// Whether a dictation is English rather than German. Unclear counts as
+    /// not English: dropping a real word is worse than keeping a filler.
+    static func isEnglish(_ text: String) -> Bool {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [.english, .german]
+        recognizer.processString(text)
+        return recognizer.dominantLanguage == .english
+    }
+
     /// Pure rule-based cleanup — instant, dependency-free, unit-tested. Drops only
     /// unambiguous filler tokens, collapses whitespace, tidies spacing before
     /// punctuation, and capitalizes sentence starts. Never changes the words.
@@ -167,11 +182,17 @@ final class TextCleanupService {
         guard !trimmed.isEmpty else { return "" }
 
         let words = trimmed.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
+        // Decided on the other words: the ambiguous one itself pulls the guess
+        // towards German ("um hello uh world" read as German).
+        let unambiguous = words.filter {
+            !englishOnlyFillers.contains($0.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ",.!?;:")))
+        }
+        let english = isEnglish(unambiguous.joined(separator: " "))
         var kept: [Substring] = []
         for w in words {
             // Match ignoring case + any attached punctuation (e.g. "um," / "äh.").
             let core = w.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ",.!?;:"))
-            if fillers.contains(core) { continue }
+            if fillers.contains(core), english || !englishOnlyFillers.contains(core) { continue }
             kept.append(w)
         }
         var result = kept.joined(separator: " ")
@@ -187,22 +208,32 @@ final class TextCleanupService {
     }
 
     /// Capitalize the first letter of the text and the first letter after each
-    /// sentence terminator (. ! ?). Whitespace is transparent; everything else as-is.
+    /// sentence terminator (. ! ?) that is followed by a space. A dot with a
+    /// letter right after it is not the end of a sentence: "steneo.app",
+    /// "julian@example.com" and "release.sh" stay as they are (until 1.10 they
+    /// became "steneo.App").
     static func capitalizingSentences(_ text: String) -> String {
         var chars = Array(text)
         var capitalizeNext = true
+        var afterTerminator = false
         for i in chars.indices {
             let c = chars[i]
-            if c.isWhitespace { continue }
+            if c == "." || c == "!" || c == "?" {
+                afterTerminator = true
+                capitalizeNext = false
+                continue
+            }
+            if c.isWhitespace {
+                if afterTerminator { capitalizeNext = true }
+                afterTerminator = false
+                continue
+            }
             if capitalizeNext, c.isLetter {
                 let up = String(c).uppercased()
                 if up.count == 1, let first = up.first { chars[i] = first }
-                capitalizeNext = false
-            } else if c == "." || c == "!" || c == "?" {
-                capitalizeNext = true
-            } else {
-                capitalizeNext = false
             }
+            capitalizeNext = false
+            afterTerminator = false
         }
         return String(chars)
     }
