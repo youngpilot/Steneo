@@ -93,6 +93,6 @@ enum ReleaseSelfCheck {
             logger.error("Self-check model FAILED: no text (\(service.lastFailure?.rawValue ?? "unknown", privacy: .public))")
             return
         }
-        logger.notice("Self-check model OK in \(milliseconds, format: .fixed(precision: 0), privacy: .public) ms: \(text, privacy: .public)")
+        logger.notice("Self-check model OK (\(service.speechModelName, privacy: .public)) in \(milliseconds, format: .fixed(precision: 0), privacy: .public) ms: \(text, privacy: .public)")
     }
 }

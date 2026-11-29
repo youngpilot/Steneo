@@ -21,6 +21,7 @@
 		A10001000000000000000304 /* InstantStartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000304 /* InstantStartTests.swift */; };
 		A10001000000000000000333 /* NameMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000333 /* NameMeasurementTests.swift */; };
 		A10001000000000000000335 /* NameListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000335 /* NameListTests.swift */; };
+		A10001000000000000000339 /* SpeechModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000339 /* SpeechModelTests.swift */; };
 		A10001000000000000000338 /* EditMeasurementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000338 /* EditMeasurementTests.swift */; };
 		A10001000000000000000305 /* RecordingFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000305 /* RecordingFailure.swift */; };
 		A10001000000000000000306 /* RecoveryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10002000000000000000306 /* RecoveryStore.swift */; };
@@ -83,6 +84,7 @@
 		A10002000000000000000304 /* InstantStartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstantStartTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000333 /* NameMeasurementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMeasurementTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000335 /* NameListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameListTests.swift; sourceTree = "<group>"; };
+		A10002000000000000000339 /* SpeechModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechModelTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000338 /* EditMeasurementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditMeasurementTests.swift; sourceTree = "<group>"; };
 		A10002000000000000000305 /* RecordingFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingFailure.swift; sourceTree = "<group>"; };
 		A10002000000000000000306 /* RecoveryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryStore.swift; sourceTree = "<group>"; };
@@ -180,6 +182,7 @@
 				A10002000000000000000304 /* InstantStartTests.swift */,
 				A10002000000000000000333 /* NameMeasurementTests.swift */,
 				A10002000000000000000335 /* NameListTests.swift */,
+				A10002000000000000000339 /* SpeechModelTests.swift */,
 				A10002000000000000000338 /* EditMeasurementTests.swift */,
 				A10002000000000000000307 /* RecordingFailureTests.swift */,
 				A10002000000000000000308 /* RecoveryStoreTests.swift */,
@@ -432,6 +435,7 @@
 				A10001000000000000000304 /* InstantStartTests.swift in Sources */,
 				A10001000000000000000333 /* NameMeasurementTests.swift in Sources */,
 				A10001000000000000000335 /* NameListTests.swift in Sources */,
+				A10001000000000000000339 /* SpeechModelTests.swift in Sources */,
 				A10001000000000000000338 /* EditMeasurementTests.swift in Sources */,
 				A10001000000000000000307 /* RecordingFailureTests.swift in Sources */,
 				A10001000000000000000308 /* RecoveryStoreTests.swift in Sources */,

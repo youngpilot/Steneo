@@ -99,6 +99,8 @@ final class RecordingManager {
     var minTokenConfidence: Float { transcriptionService.minTokenConfidence }
     var avgTokenConfidence: Float { transcriptionService.avgTokenConfidence }
     var namesState: TranscriptionService.NamesState { transcriptionService.namesState }
+    var speechModelName: String { transcriptionService.speechModelName }
+    var isUpgradingSpeechModel: Bool { transcriptionService.isUpgradingSpeechModel }
 
     /// The names list changed: listen for the list as it is now.
     func namesChanged() { transcriptionService.prepareNames() }

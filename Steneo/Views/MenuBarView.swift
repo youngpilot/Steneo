@@ -1587,6 +1587,20 @@ private struct InlineSettingsView: View {
                     recordingManager.refreshMicrophone()
                 }
 
+                // Which model listens: information, not a choice. Ultra is more
+                // accurate than v3 in every language measured and not slower.
+                VStack(alignment: .leading, spacing: 4) {
+                    settingsRow("Speech model") {
+                        Text(recordingManager.speechModelName.isEmpty ? "Loading…" : recordingManager.speechModelName)
+                            .foregroundStyle(.secondary)
+                    }
+                    .help("Runs on this Mac. 25 languages, including German and English.")
+                    if recordingManager.isUpgradingSpeechModel {
+                        hint("Downloading a more accurate model in the background. Dictation keeps working.",
+                             systemImage: "arrow.down.circle", attached: true)
+                    }
+                }
+
                 settingsRow("Stop after silence") {
                     Picker("", selection: Binding(
                         get: { settings.autoStopTimeout },

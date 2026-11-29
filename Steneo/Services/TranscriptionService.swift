@@ -20,6 +20,11 @@ final class TranscriptionService {
     private var tailTranscribeThrew = false
     private(set) var currentText = ""
     private(set) var modelLoadingStep = ""
+    /// The speech model in use, by name, for the settings. Empty until one is loaded.
+    private(set) var speechModelName = ""
+    /// True while a better speech model downloads in the background and the
+    /// previous one keeps transcribing.
+    private(set) var isUpgradingSpeechModel = false
 
     private let textReplacement = TextReplacementService.shared
     private let voiceCommands = VoiceCommandService.shared
@@ -111,15 +116,70 @@ final class TranscriptionService {
         }
     }
 
-    private func performModelLoad() async throws {
-        modelLoadingStep = "Downloading ASR model… (1/2)"
-        let models = try await AsrModels.downloadAndLoad(version: .v3)
-        asrModels = UncheckedSendableBox(models)
+    // MARK: - Which speech model
 
+    /// The speech model Steneo transcribes with. Parakeet Ultra since 1.10:
+    /// the same architecture, languages and speed as Parakeet v3, trained
+    /// further. Measured on 29.11.2026 with 100 FLEURS recordings per language:
+    /// German 5.80 % → 4.78 % word errors, English 4.38 % → 4.23 %, not slower.
+    nonisolated static let preferredModel = AsrModelVersion.ultra
+    /// What Steneo up to 1.9 downloaded. It keeps transcribing after an update
+    /// until the preferred model is there, so an update never makes anyone wait.
+    nonisolated static let previousModel = AsrModelVersion.v3
+
+    struct ModelPlan: Equatable {
+        /// The model to load now.
+        let now: AsrModelVersion
+        /// The model to fetch in the background and switch to, if any.
+        let later: AsrModelVersion?
+    }
+
+    /// Pure: which model to load now, and which to switch to later, given what
+    /// is on disk. The preferred one when it is there or nothing else is; the
+    /// previous one first when only that is there.
+    nonisolated static func modelPlan(preferredOnDisk: Bool, previousOnDisk: Bool) -> ModelPlan {
+        if !preferredOnDisk, previousOnDisk { return ModelPlan(now: previousModel, later: preferredModel) }
+        return ModelPlan(now: preferredModel, later: nil)
+    }
+
+    nonisolated static func displayName(of version: AsrModelVersion) -> String {
+        switch version {
+        case .ultra: return "Parakeet Ultra"
+        case .v3: return "Parakeet v3"
+        default: return "Parakeet"
+        }
+    }
+
+    private static func isOnDisk(_ version: AsrModelVersion) -> Bool {
+        AsrModels.modelsExist(at: AsrModels.defaultCacheDirectory(for: version), version: version)
+    }
+
+    /// Load `version` and make it the one every following transcription uses.
+    /// A transcription already running keeps the engine it started with.
+    private func useModel(_ version: AsrModelVersion) async throws {
+        let models = try await AsrModels.downloadAndLoad(version: version)
+        asrModels = UncheckedSendableBox(models)
         // One batch engine powers both live dictation (transcribe at stop) and
-        // file transcription — full context, best accuracy. Initialized up front
-        // so stopping a recording transcribes immediately.
+        // file transcription — full context, best accuracy.
         batchAsr = AsrManager(models: models)
+        speechModelName = Self.displayName(of: version)
+        logger.notice("Speech model: \(Self.displayName(of: version), privacy: .public)")
+    }
+
+    #if DEBUG
+    /// Lets a test walk the update path on a Mac that already has both models.
+    var modelPlanForTesting: ModelPlan?
+    #endif
+
+    private func performModelLoad() async throws {
+        var plan = Self.modelPlan(preferredOnDisk: Self.isOnDisk(Self.preferredModel),
+                                  previousOnDisk: Self.isOnDisk(Self.previousModel))
+        #if DEBUG
+        if let modelPlanForTesting { plan = modelPlanForTesting }
+        #endif
+        modelLoadingStep = plan.later == nil ? "Downloading speech model… (1/2)" : "Loading speech model… (1/2)"
+        try await useModel(plan.now)
+        if let later = plan.later { upgradeInBackground(to: later) }
 
         // VAD powers auto-stop and paragraph-break detection.
         modelLoadingStep = "Loading VAD model… (2/2)"
@@ -127,6 +187,21 @@ final class TranscriptionService {
 
         modelLoadingStep = ""
         isModelLoaded = true
+    }
+
+    /// Fetch the better model while the current one keeps working, then switch.
+    /// If the download fails, nothing changes; the next launch tries again.
+    private func upgradeInBackground(to version: AsrModelVersion) {
+        isUpgradingSpeechModel = true
+        logger.notice("Speech model: fetching \(Self.displayName(of: version), privacy: .public) in the background")
+        Task { @MainActor in
+            defer { isUpgradingSpeechModel = false }
+            do {
+                try await useModel(version)
+            } catch {
+                logger.error("Speech model upgrade failed, staying on \(self.speechModelName, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 
     // MARK: - Start / Stop (live dictation → buffer, then ONE batch at stop)
