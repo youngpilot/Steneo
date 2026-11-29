@@ -677,6 +677,7 @@ struct MenuBarView: View {
         if !s.pauseMediaApps { items.append("Pause Spotify/Apple Music: off → on") }
         if !s.prefixText.isEmpty { items.append("Prefix: \"\(s.prefixText)\" → empty") }
         if !s.suffixText.isEmpty { items.append("Suffix: \"\(s.suffixText)\" → empty") }
+        if s.translateTo != .none { items.append("Language: \(s.translateTo.label) → As spoken") }
 
         let wordCount = r.replacements.count + r.boostWords.count
         if wordCount > 0 { items.append("\(wordCount) word correction\(wordCount == 1 ? "" : "s") will be removed") }
@@ -1260,6 +1261,8 @@ private struct InlineSettingsView: View {
     @State private var newFrom = ""
     @State private var newTo = ""
     @State private var newName = ""
+    /// Whether translation can run for the chosen language: checked when it changes.
+    @State private var translationReady: Bool?
     @State private var showFnKeyHint = false
     @State private var showShortcutPicker = false
     @State private var expandedSection: String?
@@ -1752,6 +1755,37 @@ private struct InlineSettingsView: View {
                     }
                 }
 
+                settingsRow("Language") {
+                    Picker("", selection: Binding(
+                        get: { settings.translateTo },
+                        set: { settings.translateTo = $0 }
+                    )) {
+                        ForEach(TranslationTarget.allCases) { Text($0.label).tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                .task(id: settings.translateTo) {
+                    translationReady = settings.translateTo == .none
+                        ? nil : await DictationTranslator.shared.isReady(for: settings.translateTo)
+                }
+                if settings.translateTo != .none {
+                    if translationReady == false {
+                        hint(ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26
+                             ? "Download German and English in System Settings › General › Language & Region › Translation Languages."
+                             : "Translation needs macOS 26.",
+                             systemImage: "exclamationmark.triangle.fill", tint: .orange, attached: true)
+                    } else {
+                        hint(settings.translateTo == .english
+                             ? "Spoken German is inserted in English."
+                             : "Spoken English is inserted in German.",
+                             attached: true,
+                             detail: "Translated on this Mac with Apple's translation models, the ones of the Translate app. "
+                                + "A question is translated, never answered. Names on your names list stay as they are. "
+                                + "Text already in that language is left alone. Short colloquial phrases translate less well.")
+                    }
+                }
+
                 settingsRow("Format") {
                     Picker("", selection: Binding(
                         get: { settings.formatMode },
@@ -1809,6 +1843,13 @@ private struct InlineSettingsView: View {
                     settingsRow("Cleanup") {
                         Picker("", selection: profileBinding(edited, \.cleanupMode)) {
                             ForEach(CleanupMode.allCases) { Text($0.label).tag($0) }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                    settingsRow("Language") {
+                        Picker("", selection: profileBinding(edited, \.translateTo)) {
+                            ForEach(TranslationTarget.allCases) { Text($0.label).tag($0) }
                         }
                         .labelsHidden()
                         .fixedSize()

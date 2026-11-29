@@ -14,12 +14,15 @@ struct OutputProfile: Codable, Hashable, Identifiable {
     var insertionMode: InsertionMode
     var prefixText: String = ""
     var suffixText: String = ""
+    /// The language the dictation is inserted in. `.none`: as spoken.
+    var translateTo: TranslationTarget = .none
 
     var id: String { name }
 
     init(
         name: String, cleanupMode: CleanupMode, formatMode: FormatMode,
-        insertionMode: InsertionMode, prefixText: String = "", suffixText: String = ""
+        insertionMode: InsertionMode, prefixText: String = "", suffixText: String = "",
+        translateTo: TranslationTarget = .none
     ) {
         self.name = name
         self.cleanupMode = cleanupMode
@@ -27,6 +30,7 @@ struct OutputProfile: Codable, Hashable, Identifiable {
         self.insertionMode = insertionMode
         self.prefixText = prefixText
         self.suffixText = suffixText
+        self.translateTo = translateTo
     }
 
     /// Decoded field by field instead of using the synthesised initialiser: that
@@ -41,6 +45,7 @@ struct OutputProfile: Codable, Hashable, Identifiable {
         insertionMode = try c.decodeIfPresent(InsertionMode.self, forKey: .insertionMode) ?? .auto
         prefixText = try c.decodeIfPresent(String.self, forKey: .prefixText) ?? ""
         suffixText = try c.decodeIfPresent(String.self, forKey: .suffixText) ?? ""
+        translateTo = try c.decodeIfPresent(TranslationTarget.self, forKey: .translateTo) ?? .none
     }
 
     /// The profile that mirrors the global Text Output settings.

@@ -238,6 +238,11 @@ final class SettingsStore {
         didSet { UserDefaults.standard.set(insertionMode.rawValue, forKey: "insertionMode") }
     }
 
+    /// The language dictation is inserted in, translated on this Mac. Default: as spoken.
+    var translateTo: TranslationTarget {
+        didSet { UserDefaults.standard.set(translateTo.rawValue, forKey: "translateTo") }
+    }
+
     var enableVoiceCommands: Bool {
         didSet { UserDefaults.standard.set(enableVoiceCommands, forKey: "enableVoiceCommands") }
     }
@@ -309,7 +314,8 @@ final class SettingsStore {
             formatMode: formatMode,
             insertionMode: insertionMode,
             prefixText: prefixText,
-            suffixText: suffixText)
+            suffixText: suffixText,
+            translateTo: translateTo)
     }
 
     var allProfiles: [OutputProfile] { [standardProfile] + extraProfiles }
@@ -355,6 +361,7 @@ final class SettingsStore {
         cleanupMode = .off
         formatMode = .none
         insertionMode = .auto
+        translateTo = .none
         enableVoiceCommands = false
         enabledVoiceCommandIDs = Set(VoiceCommandID.allCases.map(\.rawValue))
         enableEmojiCommands = false
@@ -408,6 +415,7 @@ final class SettingsStore {
         }
         self.formatMode = FormatMode(rawValue: ud.string(forKey: "formatMode") ?? "") ?? .none
         self.insertionMode = InsertionMode(rawValue: ud.string(forKey: "insertionMode") ?? "") ?? .auto
+        self.translateTo = TranslationTarget(rawValue: ud.string(forKey: "translateTo") ?? "") ?? .none
         self.enableVoiceCommands = ud.bool(forKey: "enableVoiceCommands")
         self.enabledVoiceCommandIDs = (ud.array(forKey: "enabledVoiceCommandIDs") as? [String]).map(Set.init)
             ?? Set(VoiceCommandID.allCases.map(\.rawValue))
