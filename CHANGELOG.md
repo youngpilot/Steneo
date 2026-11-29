@@ -5,8 +5,12 @@ All notable changes to Steneo. Dates are release dates; versions follow the app'
 ## 1.10
 
 ### Added
-- **Speak one language, insert the other.** Settings › Text Output › *Language*: dictate in German and Steneo inserts English, or the reverse. Per app too, in App Profiles: English for Slack, German for Mail. Translated on your Mac with Apple's translation models, the ones the Translate app uses. Measured on 47 test cases, 17 of them questions or instructions: every one was translated, none was answered or carried out. Names on your names list stay as they are. Text that is already in the target language is left alone. It adds about a third of a second to a dictation.
+- **Speak one language, insert the other.** Settings › Text Output › *Language*: dictate in German and Steneo inserts English, or the reverse. Per app too, in App Profiles: English for Slack, German for Mail. Translated on your Mac with Apple's translation models, the ones the Translate app uses. Measured on 47 test cases, 17 of them questions or instructions: every one was translated, none was answered or carried out. Names on your names list stay as they are. Text that is already in the target language is left alone. Fillers like "ähm" are removed before translating. It adds about a third of a second to a dictation.
 - **A more accurate speech model.** Steneo now listens with Parakeet Ultra. Measured on 100 recordings per language: in German it gets 4.8 % of words wrong instead of 5.8 %, in English 4.2 % instead of 4.4 %, and it is not slower. Settings › Recording shows which model is in use.
+
+### Fixed
+- **Cleanup set to Rules deleted the German "um".** It was on the list of English fillers, so "um 14:30 Uhr" became "14:30 Uhr" and "um das zu klären" lost its "um". It is now only removed from English dictation. The Note and Chat profiles use Rules.
+- **Cleanup set to Rules capitalised inside addresses and file names:** "steneo.app" became "steneo.App". A sentence now only ends at a dot followed by a space.
 
 ### Good to know
 - **After updating, Steneo fetches the new speech model in the background** (613 MB). You keep dictating with the previous one until it is there; the next recording after that uses it. The previous model stays in `~/Library/Application Support/FluidAudio/Models/parakeet-tdt-0.6b-v3`, because other apps can share it. If Steneo is the only one using it, you can delete that folder.
